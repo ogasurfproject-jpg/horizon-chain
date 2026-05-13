@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390, initial-scale=1.0">
+<title>HORIZON — 縦型動画</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200;300;400;700;900&family=DM+Mono:wght@400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ai:  #0a1628;   /* 藍色 deep */
+  --ai2: #112240;   /* 藍色 mid */
+  --ai3: #1a3a5c;   /* 藍色 light */
+  --kin: #c9a84c;   /* 金色 */
+  --kin2:#e8c96a;   /* 金色 light */
+  --shu: #c0392b;   /* 朱色 */
+  --washi:#f5efe0;  /* 和紙 */
+  --gin: #8a9bb0;   /* 銀色 */
+  --btc: #f7931a;
+}
+html,body{
+  width:390px;height:844px;
+  overflow:hidden;
+  background:#000;
+  font-family:'Noto Serif JP',serif;
+}
+
+/* FRAME */
+.frame{
+  position:relative;
+  width:390px;height:844px;
+  overflow:hidden;
+  background:var(--ai);
+}
+
+/* BG LAYERS */
+.bg-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(201,168,76,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(201,168,76,0.04) 1px,transparent 1px);
+  background-size:40px 40px;
+  z-index:0;
+}
+.bg-radial{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(201,168,76,0.08),transparent 60%);
+  z-index:1;
+}
+.bg-bottom{
+  position:absolute;bottom:0;left:0;right:0;height:200px;
+  background:linear-gradient(transparent,rgba(10,22,40,0.9));
+  z-index:2;
+}
+
+/* SLIDES */
+.deck{position:absolute;inset:0;z-index:10}
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:60px 32px 80px;
+  opacity:0;
+  pointer-events:none;
+}
+.slide.active{opacity:1}
+
+/* ANIMATIONS */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(30px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeDown{
+  from{opacity:0;transform:translateY(-20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes scaleIn{
+  from{opacity:0;transform:scale(0.85)}
+  to{opacity:1;transform:scale(1)}
+}
+@keyframes slideRight{
+  from{opacity:0;transform:translateX(-30px)}
+  to{opacity:1;transform:translateX(0)}
+}
+@keyframes lineGrow{
+  from{width:0;opacity:0}
+  to{width:100%;opacity:1}
+}
+@keyframes glowPulse{
+  0%,100%{text-shadow:0 0 20px rgba(201,168,76,0.4)}
+  50%{text-shadow:0 0 40px rgba(201,168,76,0.8),0 0 80px rgba(201,168,76,0.3)}
+}
+@keyframes btcGlitch{
+  0%{text-shadow:2px 0 var(--btc),-2px 0 #00ffff}
+  25%{text-shadow:-2px 2px var(--btc),2px -2px #00ffff}
+  50%{text-shadow:0 0 0}
+  75%{text-shadow:3px 0 var(--btc),-3px 0 #ff00ff}
+  100%{text-shadow:2px 0 var(--btc),-2px 0 #00ffff}
+}
+@keyframes countUp{
+  0%{content:'0'}
+}
+@keyframes borderDraw{
+  from{clip-path:inset(0 100% 0 0)}
+  to{clip-path:inset(0 0% 0 0)}
+}
+@keyframes flowIn{
+  from{opacity:0;transform:translateX(-20px)}
+  to{opacity:1;transform:translateX(0)}
+}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-4px)}
+  40%{transform:translateX(4px)}
+  60%{transform:translateX(-3px)}
+  80%{transform:translateX(3px)}
+}
+@keyframes stamp{
+  0%{opacity:0;transform:scale(2) rotate(-15deg)}
+  60%{transform:scale(0.95) rotate(2deg)}
+  100%{opacity:1;transform:scale(1) rotate(-3deg)}
+}
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-8px)}
+}
+
+/* SLIDE TRANSITION */
+.slide.entering{animation:slideEnter .7s cubic-bezier(0.16,1,0.3,1) forwards}
+.slide.leaving{animation:slideLeave .5s ease forwards}
+@keyframes slideEnter{
+  from{opacity:0;transform:translateY(50px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes slideLeave{
+  from{opacity:1;transform:scale(1)}
+  to{opacity:0;transform:scale(1.04)}
+}
+
+/* TYPOGRAPHY */
+.eyebrow{
+  font-family:'DM Mono',monospace;
+  font-size:.6rem;letter-spacing:.35em;
+  color:var(--kin);text-transform:uppercase;
+  margin-bottom:16px;
+  opacity:0;animation:fadeDown .5s .1s ease forwards;
+}
+.hero-mega{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:5.5rem;color:var(--washi);
+  line-height:.9;letter-spacing:-.01em;
+  text-align:center;
+  opacity:0;animation:fadeUp .7s .2s ease forwards;
+}
+.hero-mega span{color:var(--kin2)}
+.hero-mega .shu{color:#e74c3c}
+.hero-body{
+  font-size:.88rem;color:rgba(245,239,224,0.7);
+  line-height:2;text-align:center;
+  margin-top:16px;
+  opacity:0;animation:fadeUp .7s .5s ease forwards;
+}
+.gold-divider{
+  height:1px;width:0;
+  background:linear-gradient(90deg,transparent,var(--kin),transparent);
+  margin:20px auto;
+  animation:lineGrow .8s .4s ease forwards;
+}
+.step-tag{
+  font-family:'DM Mono',monospace;
+  font-size:.58rem;letter-spacing:.25em;
+  color:var(--kin);border:1px solid rgba(201,168,76,.3);
+  padding:4px 14px;margin-bottom:18px;
+  opacity:0;animation:scaleIn .5s .1s ease forwards;
+  display:inline-block;
+}
+.big-statement{
+  font-size:1.9rem;font-weight:700;color:var(--washi);
+  line-height:1.4;text-align:center;
+  opacity:0;animation:fadeUp .7s .2s ease forwards;
+}
+.big-statement span{color:var(--kin2)}
+.big-statement .red{color:#e74c3c}
+.sub-text{
+  font-size:.82rem;color:rgba(245,239,224,.6);
+  line-height:2;text-align:center;margin-top:14px;
+  opacity:0;animation:fadeUp .6s .5s ease forwards;
+}
+
+/* FLOW STEPS (縦) */
+.flow-v{
+  display:flex;flex-direction:column;gap:0;
+  width:100%;margin-top:16px;
+}
+.fv-item{
+  display:flex;align-items:flex-start;gap:16px;
+  padding:14px 0;
+  border-bottom:1px solid rgba(255,255,255,.05);
+  opacity:0;
+}
+.fv-item:nth-child(1){animation:slideRight .5s .2s ease forwards}
+.fv-item:nth-child(2){animation:slideRight .5s .4s ease forwards}
+.fv-item:nth-child(3){animation:slideRight .5s .6s ease forwards}
+.fv-item:nth-child(4){animation:slideRight .5s .8s ease forwards}
+.fv-dot{
+  width:32px;height:32px;min-width:32px;
+  border:1px solid var(--kin);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:.6rem;color:var(--kin);
+  background:rgba(201,168,76,.08);
+  margin-top:2px;
+}
+.fv-dot.active{background:rgba(201,168,76,.2);border-color:var(--kin2)}
+.fv-text h4{font-size:.9rem;color:var(--washi);font-weight:400;margin-bottom:3px;line-height:1.5}
+.fv-text p{font-size:.72rem;color:rgba(245,239,224,.5);line-height:1.7}
+.fv-badge{
+  font-family:'DM Mono',monospace;font-size:.5rem;
+  padding:2px 7px;border:1px solid rgba(201,168,76,.3);
+  color:var(--kin);letter-spacing:.1em;
+  display:inline-block;margin-left:6px;vertical-align:middle;
+}
+
+/* OTS CARD */
+.ots-card{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(201,168,76,.25);
+  border-left:3px solid var(--kin);
+  padding:20px 18px;width:100%;
+  opacity:0;animation:scaleIn .7s .3s ease forwards;
+}
+.ots-label{
+  font-family:'DM Mono',monospace;font-size:.58rem;
+  letter-spacing:.2em;color:var(--kin);margin-bottom:10px;
+}
+.ots-hash{
+  font-family:'DM Mono',monospace;font-size:.6rem;
+  color:rgba(245,239,224,.4);word-break:break-all;
+  line-height:1.6;margin-bottom:10px;
+}
+.ots-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.78rem}
+.ots-key{color:rgba(245,239,224,.5)}
+.ots-val{color:var(--washi);font-weight:400}
+.ots-val.gold{color:var(--kin2)}
+.ots-val.ok{color:#7ec899}
+.ots-val.warn{color:#e74c3c}
+
+/* STAMP */
+.stamp{
+  position:absolute;top:30px;right:20px;
+  font-family:'Noto Serif JP',serif;
+  font-size:1.1rem;font-weight:700;
+  color:rgba(201,168,76,.8);
+  border:2px solid rgba(201,168,76,.6);
+  padding:8px 14px;
+  transform:rotate(-12deg);
+  opacity:0;animation:stamp .5s 1s ease forwards;
+  letter-spacing:.1em;
+}
+
+/* BLOCK CHAIN */
+.chain-visual{
+  display:flex;flex-direction:column;gap:8px;
+  width:100%;margin-top:20px;
+  opacity:0;animation:fadeUp .7s .4s ease forwards;
+}
+.chain-block{
+  background:rgba(247,147,26,.05);
+  border:1px solid rgba(247,147,26,.2);
+  padding:12px 14px;
+  display:flex;align-items:center;gap:12px;
+}
+.chain-block.glow{
+  background:rgba(247,147,26,.1);
+  border-color:var(--btc);
+  animation:float 2s 1s ease infinite;
+}
+.chain-icon{font-size:1.2rem;min-width:28px;text-align:center}
+.chain-info{flex:1}
+.chain-title{font-size:.78rem;color:var(--washi);font-weight:400}
+.chain-hash{font-family:'DM Mono',monospace;font-size:.52rem;color:rgba(247,147,26,.5);margin-top:2px}
+.chain-status{font-family:'DM Mono',monospace;font-size:.55rem;color:#7ec899}
+
+/* BTC BIG */
+.btc-big{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:7rem;color:var(--btc);
+  animation:btcGlitch 2s 1s ease infinite;
+  line-height:1;
+  opacity:0;animation:scaleIn .8s .3s ease forwards,btcGlitch 2s 1.5s ease infinite;
+}
+
+/* FUTURE */
+.future-items{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:16px}
+.fi{
+  padding:16px 14px;
+  border-left:2px solid var(--kin);
+  background:rgba(201,168,76,.04);
+  opacity:0;
+}
+.fi:nth-child(1){animation:slideRight .5s .2s ease forwards}
+.fi:nth-child(2){animation:slideRight .5s .4s ease forwards}
+.fi:nth-child(3){animation:slideRight .5s .6s ease forwards}
+.fi-year{font-family:'DM Mono',monospace;font-size:.55rem;color:var(--kin);letter-spacing:.2em;margin-bottom:5px}
+.fi-title{font-size:.88rem;color:var(--washi);font-weight:400;margin-bottom:4px;line-height:1.5}
+.fi-body{font-size:.72rem;color:rgba(245,239,224,.5);line-height:1.7}
+
+/* PROGRESS BAR */
+.progress{
+  position:absolute;bottom:0;left:0;height:3px;
+  background:var(--kin);z-index:100;
+  transition:width .1s linear;
+}
+
+/* SLIDE NUMBER */
+.slide-counter{
+  position:absolute;top:24px;right:24px;
+  font-family:'DM Mono',monospace;font-size:.55rem;
+  color:rgba(201,168,76,.4);z-index:100;letter-spacing:.2em;
+}
+
+/* CTA */
+.cta-url{
+  font-family:'DM Mono',monospace;
+  font-size:.78rem;color:var(--kin);
+  border:1px solid rgba(201,168,76,.4);
+  padding:14px 24px;letter-spacing:.15em;
+  margin-top:24px;
+  opacity:0;animation:scaleIn .8s .8s ease forwards;
+  text-align:center;
+}
+.cta-arrow{
+  font-size:1.4rem;color:var(--kin2);
+  margin-top:12px;
+  opacity:0;animation:fadeUp .5s 1.2s ease forwards;
+  animation-name:fadeUp,float;
+  animation-duration:.5s,2s;
+  animation-delay:1.2s,1.8s;
+  animation-fill-mode:forwards,none;
+  animation-iteration-count:1,infinite;
+}
+
+/* HASHTAG */
+.hashtags{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
+  margin-top:20px;
+  opacity:0;animation:fadeUp .6s 1.4s ease forwards;
+}
+.htag{
+  font-family:'DM Mono',monospace;font-size:.6rem;
+  color:rgba(201,168,76,.6);letter-spacing:.05em;
+}
+</style>
+</head>
+<body>
+<div class="frame" id="frame">
+  <div class="bg-grid"></div>
+  <div class="bg-radial"></div>
+  <div class="bg-bottom"></div>
+  <div class="slide-counter" id="counter">01 / 09</div>
+
+  <div class="deck" id="deck">
+
+    <!-- S01: HOOK -->
+    <div class="slide active" data-dur="4000">
+      <div class="eyebrow">建設業 × AI × Blockchain</div>
+      <div class="hero-mega" style="font-size:3.8rem;line-height:1.1">あなたの<br>工事代金<br><span>適正？</span></div>
+      <div class="gold-divider" style="width:200px"></div>
+      <div class="hero-body">業者間で最大<strong style="color:var(--kin2)">91%</strong>の価格差。<br>あなたは損していないか。</div>
+    </div>
+
+    <!-- S02: KIRA診断 -->
+    <div class="slide" data-dur="5000">
+      <div class="step-tag">STEP 01 — AI診断</div>
+      <div class="big-statement">KIRAに聞けば<br><span>30秒</span>で<br>相場がわかる</div>
+      <div class="gold-divider" style="width:160px"></div>
+      <div class="flow-v">
+        <div class="fv-item">
+          <div class="fv-dot active">AI</div>
+          <div class="fv-text"><h4>工事内容を入力するだけ</h4><p>地域・工事種別・面積。それだけ。</p></div>
+        </div>
+        <div class="fv-item">
+          <div class="fv-dot">DB</div>
+          <div class="fv-text"><h4>3,350品目×日銀連動で算出</h4><p>戦時価格係数込みの「今の相場」</p></div>
+        </div>
+        <div class="fv-item">
+          <div class="fv-dot">PDF</div>
+          <div class="fv-text"><h4>OTS#1（概算書）を発行 <span class="fv-badge">¥5,500</span></h4><p>ハッシュ付き。改ざん不可の相場証明。</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S03: OTS#1カード -->
+    <div class="slide" data-dur="5000">
+      <div class="step-tag">OTS#1 — 適正概算書</div>
+      <div class="big-statement" style="font-size:1.4rem;margin-bottom:16px">これが<span>施主の武器</span>になる</div>
+      <div class="ots-card" style="position:relative">
+        <div class="stamp">適正証明</div>
+        <div class="ots-label">OTS#1 — HORIZON SHIELD</div>
+        <div class="ots-hash">Hash: a3f8c2d1e9b4f7a2c5d8e1f4b7c0d3e6f9a2b5c8</div>
+        <div class="ots-row"><span class="ots-key">工事種別</span><span class="ots-val">外壁塗装</span></div>
+        <div class="ots-row"><span class="ots-key">施工地域</span><span class="ots-val">神奈川県</span></div>
+        <div class="ots-row"><span class="ots-key">適正価格帯（竹）</span><span class="ots-val gold">85〜110万円</span></div>
+        <div class="ots-row"><span class="ots-key">警戒ライン</span><span class="ots-val warn">150万円超</span></div>
+        <div class="ots-row"><span class="ots-key">発行日時</span><span class="ots-val">2026-05-13</span></div>
+      </div>
+      <div class="sub-text">このハッシュが、すべての出発点。</div>
+    </div>
+
+    <!-- S04: 加盟店マッチング -->
+    <div class="slide" data-dur="5000">
+      <div class="step-tag">STEP 02 — 工務店依頼</div>
+      <div class="big-statement">ワンクリックで<br><span>審査済み</span><br>工務店が来る</div>
+      <div class="gold-divider" style="width:140px"></div>
+      <div class="flow-v">
+        <div class="fv-item">
+          <div class="fv-dot active">01</div>
+          <div class="fv-text"><h4>「近くの加盟店に依頼」をクリック</h4><p>OTS#1のハッシュが自動送信される</p></div>
+        </div>
+        <div class="fv-item">
+          <div class="fv-dot">02</div>
+          <div class="fv-text"><h4>HORIZON CHAIN加盟店が訪問</h4><p>相場を知った上で本見積もりを提示</p></div>
+        </div>
+        <div class="fv-item">
+          <div class="fv-dot">03</div>
+          <div class="fv-text"><h4>OTS#2（本見積書）を発行</h4><p>乖離率が記載された透明な見積書</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S05: OTS#2 契約・工事 -->
+    <div class="slide" data-dur="5000">
+      <div class="step-tag">STEP 03 — 契約から竣工まで</div>
+      <div class="big-statement">工事の<span>すべて</span>が<br>OTSに刻まれる</div>
+      <div class="gold-divider" style="width:160px"></div>
+      <div class="ots-card">
+        <div class="ots-label">OTS HISTORY — 工事記録</div>
+        <div class="ots-row"><span class="ots-key">OTS#1</span><span class="ots-val ok">✓ 適正概算</span></div>
+        <div class="ots-row"><span class="ots-key">OTS#2</span><span class="ots-val ok">✓ 本見積もり（乖離率+3%）</span></div>
+        <div class="ots-row"><span class="ots-key">OTS#3</span><span class="ots-val ok">✓ 契約締結</span></div>
+        <div class="ots-row"><span class="ots-key">OTS#4</span><span class="ots-val ok">✓ 施工中検査</span></div>
+        <div class="ots-row"><span class="ots-key">OTS#5</span><span class="ots-val gold">→ 竣工検査（記録中）</span></div>
+      </div>
+      <div class="sub-text">手抜き工事も、竣工検査も、<br>すべて改ざん不可で記録される。</div>
+    </div>
+
+    <!-- S06: JIDEC Bitcoin -->
+    <div class="slide" data-dur="5500">
+      <div class="step-tag">STEP 04 — 永続記録</div>
+      <div class="btc-big">₿</div>
+      <div class="big-statement" style="margin-top:8px">独立機関が<br><span style="color:var(--btc)">Bitcoin</span>に<br>刻む</div>
+      <div class="chain-visual">
+        <div class="chain-block">
+          <div class="chain-icon">📋</div>
+          <div class="chain-info">
+            <div class="chain-title">OTS全記録（#1〜#5）</div>
+            <div class="chain-hash">hash: f1c5d8e9a2b4...</div>
+          </div>
+          <div class="chain-status">VERIFIED</div>
+        </div>
+        <div style="text-align:center;font-size:.7rem;color:rgba(247,147,26,.4);padding:4px 0">↓ 独立一般社団法人が認証</div>
+        <div class="chain-block glow">
+          <div class="chain-icon">⛓</div>
+          <div class="chain-info">
+            <div class="chain-title" style="color:var(--btc)">Bitcoinブロックチェーン刻印</div>
+            <div class="chain-hash">block: #893,442 | tx: 2b7a3f44e8...</div>
+          </div>
+          <div class="chain-status">∞ 永続</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S07: 未来 -->
+    <div class="slide" data-dur="5500">
+      <div class="step-tag">THE FUTURE — 2027〜2030</div>
+      <div class="big-statement">工事履歴が<br><span>不動産の</span><br><span>履歴書</span>になる</div>
+      <div class="future-items">
+        <div class="fi">
+          <div class="fi-year">NOW 2026</div>
+          <div class="fi-title">施主が「相場」を手に入れた</div>
+          <div class="fi-body">OTS#1で情報格差が消える</div>
+        </div>
+        <div class="fi">
+          <div class="fi-year">NEAR 2027〜</div>
+          <div class="fi-title">工事品質がローン審査に使われる</div>
+          <div class="fi-body">Bitcoin記録が金融機関の信頼根拠へ</div>
+        </div>
+        <div class="fi">
+          <div class="fi-year">FUTURE 2030〜</div>
+          <div class="fi-title">建物に「履歴書」がつく時代</div>
+          <div class="fi-body">誰が建て・誰が直したか＝不動産価値</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S08: 革命宣言 -->
+    <div class="slide" data-dur="4000">
+      <div class="eyebrow">Construction Revolution</div>
+      <div class="hero-mega" style="font-size:4.5rem">情報格差を<br><span>ゼロ</span>に<br>する<span class="shu">革命</span></div>
+      <div class="gold-divider" style="width:220px"></div>
+      <div class="hero-body">
+        施主 × 工務店 × ブロックチェーン。<br>
+        三者が透明につながる世界を、<br>
+        <strong style="color:var(--kin2)">THE HORIZONS</strong>がつくる。
+      </div>
+    </div>
+
+    <!-- S09: CTA -->
+    <div class="slide" data-dur="6000">
+      <div class="eyebrow">Today is the Day</div>
+      <div class="big-statement">まず、<span>無料で</span><br>相場を<br>確かめろ</div>
+      <div class="gold-divider" style="width:160px"></div>
+      <div class="sub-text">KIRAに工事内容を話しかけるだけ。<br>30秒で「あなたの工事の適正価格」がわかる。</div>
+      <div class="cta-url">shield.the-horizons-innovation.com</div>
+      <div class="cta-arrow">↓</div>
+      <div class="hashtags">
+        <span class="htag">#建設費診断</span>
+        <span class="htag">#リフォーム詐欺</span>
+        <span class="htag">#適正価格</span>
+        <span class="htag">#HORIZONSHIELD</span>
+      </div>
+    </div>
+
+  </div><!-- deck -->
+
+  <div class="progress" id="prog"></div>
+</div><!-- frame -->
+
+<script>
+const slides=document.querySelectorAll('.slide');
+const total=slides.length;
+let cur=0,timer=null,elapsed=0,raf=null,startTime=0;
+
+function getDur(i){return parseInt(slides[i].dataset.dur)||4000;}
+
+function goTo(idx){
+  if(idx>=total)idx=0;
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add('leaving');
+  const from=cur;
+  setTimeout(()=>slides[from].classList.remove('leaving'),500);
+  cur=idx;
+  // reset animations by clone trick
+  const s=slides[cur];
+  s.classList.add('active','entering');
+  setTimeout(()=>s.classList.remove('entering'),700);
+  document.getElementById('counter').textContent=
+    String(cur+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  startProgress();
+}
+
+function startProgress(){
+  if(raf)cancelAnimationFrame(raf);
+  if(timer)clearTimeout(timer);
+  const dur=getDur(cur);
+  const t0=performance.now();
+  function tick(){
+    const el=performance.now()-t0;
+    const pct=Math.min(el/dur*100,100);
+    document.getElementById('prog').style.width=pct+'%';
+    if(el<dur){raf=requestAnimationFrame(tick);}
+  }
+  raf=requestAnimationFrame(tick);
+  timer=setTimeout(()=>goTo(cur+1),dur);
+}
+
+// restart animations on slide enter
+function restartAnims(slide){
+  slide.querySelectorAll('[style*="animation"]').forEach(el=>{
+    const s=el.style.animation;
+    el.style.animation='none';
+    el.offsetHeight;
+    el.style.animation=s;
+  });
+  // also restart CSS class animations
+  slide.querySelectorAll('.eyebrow,.hero-mega,.hero-body,.gold-divider,.step-tag,.big-statement,.sub-text,.fv-item,.ots-card,.chain-visual,.future-items .fi,.btc-big,.cta-url,.cta-arrow,.hashtags').forEach(el=>{
+    el.style.animation='none';
+    el.offsetHeight;
+    el.style.animation='';
+  });
+}
+
+startProgress();
+</script>
+</body>
+</html>
